@@ -37,6 +37,7 @@ use crate::commands::{CommandSpec, always, bad, bool_p, f64_p, has_seq, str_p, t
 use crate::{EngineError, Event, Result, Session};
 
 mod bin;
+mod keyframes;
 
 pub const FILE_FORMAT: &str = "filmcraft.export-presets";
 const LIBRARY_FILE: &str = "export-presets.json";
@@ -1684,6 +1685,14 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
         spec("export.queue.move", "Reorder Queued Export", r#"{"id":id,"to":index?,"by":int?}"#, always, queue_move, true),
         spec("export.queue.clear", "Clear Finished Exports", r#"{"all":bool=false}"#, always, queue_clear, true),
         spec("export.quick", "Quick Export", r#"{"preset":str?,"path":str?,"wait":bool?, …settings params}"#, has_seq, quick, true),
+        spec(
+            "export.keyframes",
+            "Export Keyframes",
+            r#"{"sequence":id?,"path":str?,"track":int=0,"positions":[f64]?,"format":"jpg"|"png"|"tiff"|"bmp","scope":"program"|"source","scale":f64=1.0,"includeDisabled":bool=false}"#,
+            has_seq,
+            keyframes::export_keyframes,
+            false,
+        ),
     ]
 }
 
