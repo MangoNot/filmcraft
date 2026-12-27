@@ -11,6 +11,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable))]
 
 pub mod aaf_omf;
+pub mod auto_label;
 pub mod autosave;
 pub mod captions;
 pub mod clip_ops;
@@ -758,6 +759,11 @@ pub struct Session {
     /// Speech recogniser for `transcript.generate` (None = the Whisper model named by the command,
     /// feature `whisper`). Hosts and tests install one here.
     pub transcriber: Option<Arc<dyn craft_asr::transcribe::Transcriber>>,
+    /// Vision labeler for `clip.autoLabel` (None = Gemini Vision API when feature `ai-label` is
+    /// enabled). Hosts and tests install one here.
+    pub clip_labeler: Option<Arc<dyn auto_label::ClipLabeler>>,
+    /// Normalized auto-labels already used in this session, for deduplication.
+    pub used_auto_labels: std::collections::HashSet<String>,
     /// Physical memory currently available for long-recording planning, when the host can report it.
     pub memory_probe: Option<fn() -> Option<u64>>,
     /// The Events panel log: failed commands, job results, auto-save errors, messages.
@@ -926,6 +932,8 @@ impl Session {
             export_queue: Default::default(),
             stepped: Vec::new(),
             transcriber: None,
+            clip_labeler: None,
+            used_auto_labels: Default::default(),
             memory_probe: None,
             log: Default::default(),
             browser: Default::default(),

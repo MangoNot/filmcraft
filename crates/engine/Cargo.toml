@@ -17,6 +17,8 @@ whisper = ["craft-asr/candle"]
 speech-download = ["craft-asr/download"]
 # Natural voices for Text to Speech: Kokoro-82M on candle (CPU) and their download.
 neural-voices = ["filmcraft-tts/kokoro", "filmcraft-tts/download", "speech-download"]
+# Auto AI clip labeling via the Gemini Vision API over HTTPS (pure-Rust TLS, native only).
+ai-label = ["dep:ureq", "dep:rustls", "dep:rustls-rustcrypto"]
 
 [dependencies]
 # `control`: the agent settings saved in the preferences (`integrations`); no UI and no network, every target.
@@ -56,6 +58,9 @@ image = { version = "0.25", default-features = false, features = ["png", "gif"] 
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 dirs = "7"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "platform-verifier"], optional = true }
+rustls = { version = "0.23", default-features = false, optional = true }
+rustls-rustcrypto = { version = "0.0.2-alpha", optional = true }
 
 [dev-dependencies]
 filmcraft-testkit = { workspace = true }
