@@ -38,6 +38,7 @@ mod marker_find;
 pub mod masks;
 pub mod media_browser;
 pub mod media_pool;
+pub mod tiktok_import;
 
 use media_pool::OfflineChange;
 #[cfg(not(target_arch = "wasm32"))]
